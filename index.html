@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucky Draw - Pro Settings</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            color: white;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .app-container {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 950px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 25px;
+            flex: 1;
+            min-width: 320px;
+            position: relative;
+        }
+        
+        /* Header có nút Settings */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        h1, h2 { margin: 0; text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        h1 { font-size: 1.8rem; }
+        h2 { font-size: 1.2rem; color: #ffd700; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 10px; margin-bottom: 15px;}
+        
+        .btn-icon {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+        }
+        .btn-icon:hover { background: rgba(255,255,255,0.3); transform: rotate(90deg); }
+
+        /* Result Box */
+        .result-box {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 15px;
+            height: 180px; /* Cao hơn để nhìn rõ */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            margin-bottom: 25px;
+            border: 2px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+            padding: 10px;
+            text-align: center;
+        }
+        .result-name { font-size: 2.5rem; font-weight: 800; line-height: 1.1; margin-bottom: 10px; }
+        .result-reward { font-size: 1.2rem; color: #ffd700; font-weight: 600; background: rgba(0,0,0,0.3); padding: 5px 15px; border-radius: 20px;}
+        
+        .winner-mode {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: #ffd700;
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+        }
+        .winner-mode .result-name { color: #ffd700; text-shadow: 0 0 20px #ffd700; }
+
+        /* Dropdown chọn giải (Main Screen) */
+        .reward-selector-container { margin-bottom: 25px; }
+        label { font-size: 0.85rem; color: rgba(255,255,255,0.8); display: block; margin-bottom: 8px; }
+        select {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0, 0, 0, 0.4);
+            color: #ffd700;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        select:focus { outline: none; border-color: #ffd700; }
+        option { background: #333; color: white; }
+
+        .btn-spin {
+            width: 100%;
+            padding: 20px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(90deg, #ff8a00, #e52e71);
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(229, 46, 113, 0.4);
+            transition: transform 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-spin:hover { transform: translateY(-3px); filter: brightness(1.1); box-shadow: 0 8px 20px rgba(229, 46, 113, 0.6); }
+        .btn-spin:disabled { background: #555; cursor: not-allowed; opacity: 0.7; box-shadow: none; transform: none; }
+        
+        /* Style cho trạng thái đang quay */
+        .btn-spin.spinning {
+            background: linear-gradient(90deg, #e52e71, #d32f2f);
+            animation: pulse-red 1s infinite;
+        }
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(229, 46, 113, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(229, 46, 113, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(229, 46, 113, 0); }
+        }
+
+        /* --- MODAL SETTINGS --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            display: none; /* Ẩn mặc định */
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        .modal-overlay.open { display: flex; }
+        
+        .modal-content {
+            background: #2a2a2a; /* Nền tối đặc hơn cho dễ đọc */
+            background: linear-gradient(135deg, #2c3e50, #000);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 10px;
+            color: rgba(255,255,255,0.5);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: 0.3s;
+            border-radius: 5px;
+        }
+        .tab-btn.active { background: rgba(255,255,255,0.1); color: #ffd700; }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 10px;
+            color: white;
+            font-family: inherit;
+            margin-bottom: 15px;
+            resize: vertical;
+            font-size: 0.9rem;
+            display: none;
+        }
+        textarea.active { display: block; }
+        textarea:focus { outline: none; border-color: #e52e71; }
+
+        .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 10px; }
+        .control-item { display: flex; align-items: center; font-size: 0.9rem; cursor: pointer; }
+        input[type="checkbox"], input[type="radio"] { accent-color: #e52e71; margin-right: 10px; transform: scale(1.2); }
+        
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            padding-left: 10px;
+            border-left: 2px solid rgba(255,255,255,0.2);
+        }
+        .section-label {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 12px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .btn-save:hover { background: #2ecc71; }
+
+        /* Hall of Fame */
+        .hall-of-fame-list { list-style: none; padding: 0; margin: 0; max-height: 400px; overflow-y: auto; }
+        .hall-of-fame-list::-webkit-scrollbar { width: 6px; }
+        .hall-of-fame-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 3px; }
+        
+        .winner-item {
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 10px;
+            padding: 12px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #ffd700;
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        
+        .winner-info { display: flex; flex-direction: column; }
+        .winner-name { font-weight: bold; font-size: 1rem; color: white; }
+        .winner-prize { font-size: 0.85rem; color: #ffd700; font-weight: 600; }
+        .winner-time { font-size: 0.75rem; color: rgba(255,255,255,0.6); }
+
+        .btn-reset {
+            background: transparent; border: 1px solid rgba(255,255,255,0.3);
+            color: rgba(255,255,255,0.7); padding: 5px 10px; border-radius: 5px;
+            font-size: 0.7rem; cursor: pointer; margin-top: 10px; float: right;
+        }
+        #secretInput { position: absolute; top: 0; left: 0; opacity: 0.01; width: 20px; border: none; background: transparent; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- CỘT 1: KHU VỰC QUAY (Main) -->
+        <div class="glass-card">
+            <input type="text" id="secretInput" autocomplete="off">
+            
+            <div class="card-header">
+                <h1>🎲 Lucky Draw</h1>
+                <button class="btn-icon" onclick="openSettings()" title="Cài đặt">⚙️</button>
+            </div>
+            
+            <div id="displayBox" class="result-box">
+                <div class="result-name">SẴN SÀNG</div>
+                <div class="result-reward" id="displayReward">---</div>
+            </div>
+
+            <!-- Chỉ giữ lại phần chọn giải thưởng ở màn hình chính -->
+            <div class="reward-selector-container">
+                <label for="currentReward">🏆 Đang quay cho giải:</label>
+                <select id="currentReward">
+                    <option value="">-- Vui lòng vào Cài đặt để thêm giải --</option>
+                </select>
+            </div>
+
+            <button id="spinBtn" class="btn-spin" onclick="toggleSpin()">QUAY NGAY</button>
+        </div>
+
+        <!-- CỘT 2: VINH DANH -->
+        <div class="glass-card">
+            <h2>🏆 Bảng Vinh Danh</h2>
+            <div id="emptyMsg" style="text-align: center; color: rgba(255,255,255,0.5); font-style: italic;">Chưa có ai chiến thắng...</div>
+            <ul id="fameList" class="hall-of-fame-list"></ul>
+            <button class="btn-reset" onclick="resetHistory()">Xóa lịch sử</button>
+        </div>
+    </div>
+
+    <!-- MODAL SETTINGS (Ẩn mặc định) -->
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-content glass-card">
+            <div class="card-header">
+                <h2>⚙️ Cài Đặt</h2>
+                <button class="btn-icon" onclick="closeSettings()">✕</button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('names')">👥 Người tham gia</button>
+                <button class="tab-btn" onclick="switchTab('rewards')">🎁 Danh sách giải</button>
+            </div>
+            
+            <textarea id="nameList" class="active" placeholder="Nhập tên người tham gia...&#10;Nguyễn Văn A&#10;Trần Thị B"></textarea>
+            
+            <textarea id="rewardList" placeholder="Nhập cơ cấu giải thưởng...&#10;Giải Nhất: Xe máy&#10;Giải Nhì: Tivi&#10;Giải Ba: 500k"></textarea>
+
+            <div class="controls">
+                <label class="section-label">Tùy chọn chung:</label>
+                <label class="control-item"><input type="checkbox" id="soundCheck" checked> Bật âm thanh hiệu ứng</label>
+                <label class="control-item"><input type="checkbox" id="removeNameCheck" checked> Tự động xóa tên người đã trúng</label>
+                <label class="control-item"><input type="checkbox" id="removeRewardCheck" checked> Tự động xóa giải thưởng đã trao</label>
+                
+                <div style="margin-top: 10px;"></div>
+                <label class="section-label">Chế độ quay:</label>
+                <div class="radio-group">
+                    <label class="control-item">
+                        <input type="radio" name="spinMode" value="auto"> Tự động dừng (Sau 3 giây)
+                    </label>
+                    <label class="control-item">
+                        <input type="radio" name="spinMode" value="manual" checked> Quay & Dừng thủ công (Bấm nút)
+                    </label>
+                </div>
+            </div>
+
+            <button class="btn-save" onclick="closeSettings()">Lưu & Đóng</button>
+        </div>
+    </div>
+
+    <script>
+        const clickSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3');
+        const winSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3');
+        
+        const displayBox = document.getElementById('displayBox');
+        const displayName = displayBox.querySelector('.result-name');
+        const displayReward = document.getElementById('displayReward');
+        
+        const nameListArea = document.getElementById('nameList');
+        const rewardListArea = document.getElementById('rewardList');
+        const rewardSelect = document.getElementById('currentReward');
+        
+        const spinBtn = document.getElementById('spinBtn');
+        const fameList = document.getElementById('fameList');
+        const emptyMsg = document.getElementById('emptyMsg');
+        const secretInput = document.getElementById('secretInput');
+        const settingsModal = document.getElementById('settingsModal');
+
+        // Checkboxes & Radios
+        const soundCheck = document.getElementById('soundCheck');
+        const removeNameCheck = document.getElementById('removeNameCheck');
+        const removeRewardCheck = document.getElementById('removeRewardCheck');
+        const spinModeRadios = document.getElementsByName('spinMode');
+
+        // State variables
+        let spinMode = 'manual'; // 'auto' or 'manual'
+
+        // --- HÀM SETTINGS ---
+        function openSettings() {
+            settingsModal.classList.add('open');
+        }
+
+        function closeSettings() {
+            settingsModal.classList.remove('open');
+            // Cập nhật lại dropdown giải thưởng khi đóng settings
+            updateRewardSelect();
+            // Lưu spin mode
+            for (const radio of spinModeRadios) {
+                if (radio.checked) {
+                    spinMode = radio.value;
+                    break;
+                }
+            }
+            // Lưu dữ liệu
+            localStorage.setItem('lucky_names', nameListArea.value);
+            localStorage.setItem('lucky_rewards', rewardListArea.value);
+            localStorage.setItem('lucky_spin_mode', spinMode);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('textarea').forEach(t => t.classList.remove('active'));
+            
+            if(tab === 'names') {
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                nameListArea.classList.add('active');
+            } else {
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                rewardListArea.classList.add('active');
+            }
+        }
+
+        // --- LOGIC CHÍNH ---
+
+        // Load dữ liệu
+        window.onload = function() {
+            if(localStorage.getItem('lucky_history_v2')) {
+                const history = JSON.parse(localStorage.getItem('lucky_history_v2'));
+                if(history.length > 0) emptyMsg.style.display = 'none';
+                history.forEach(item => addToUI(item.name, item.prize, item.time));
+            }
+            if(localStorage.getItem('lucky_names')) nameListArea.value = localStorage.getItem('lucky_names');
+            if(localStorage.getItem('lucky_rewards')) {
+                rewardListArea.value = localStorage.getItem('lucky_rewards');
+            }
+            
+            // Load Spin Mode
+            if(localStorage.getItem('lucky_spin_mode')) {
+                spinMode = localStorage.getItem('lucky_spin_mode');
+                // Update UI radio settings
+                for (const radio of spinModeRadios) {
+                    if (radio.value === spinMode) {
+                        radio.checked = true;
+                        break;
+                    }
+                }
+            }
+
+            updateRewardSelect();
+        };
+
+        function updateRewardSelect() {
+            const text = rewardListArea.value.trim();
+            // Giữ lại giá trị đang chọn nếu có
+            const currentValue = rewardSelect.value;
+            
+            rewardSelect.innerHTML = "";
+            
+            if(!text) {
+                const opt = document.createElement('option');
+                opt.text = "-- Vui lòng vào Cài đặt thêm giải --";
+                rewardSelect.add(opt);
+                return;
+            }
+
+            const rewards = text.split('\n').map(r => r.trim()).filter(r => r !== '');
+            rewards.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r;
+                opt.text = r;
+                rewardSelect.add(opt);
+            });
+
+            // Cố gắng chọn lại giá trị cũ nếu nó vẫn còn trong danh sách
+            if (rewards.includes(currentValue)) {
+                rewardSelect.value = currentValue;
+            }
+        }
+
+        let isSpinning = false;
+        let interval;
+
+        // Hàm điều khiển bật/tắt quay
+        function toggleSpin() {
+            if (isSpinning) {
+                // Nếu đang quay, chỉ cho phép dừng nếu đang ở chế độ thủ công
+                if (spinMode === 'manual') {
+                    stopSpin();
+                }
+                return;
+            } 
+            
+            // Bắt đầu quay
+            startSpin();
+
+            // Nếu chế độ là Tự động, đặt lịch dừng sau 3 giây
+            if (spinMode === 'auto') {
+                setTimeout(() => {
+                    stopSpin();
+                }, 3000);
+            }
+        }
+
+        function startSpin() {
+            // Validate
+            const namesText = nameListArea.value.trim();
+            if (!namesText) { 
+                alert("Danh sách người tham gia đang trống! Vui lòng vào Cài đặt để thêm."); 
+                openSettings(); // Mở settings cho người dùng nhập
+                return; 
+            }
+            let names = namesText.split('\n').map(n => n.trim()).filter(n => n !== '');
+            if (names.length < 1) return;
+
+            // Lấy giải thưởng hiện tại
+            let currentPrize = rewardSelect.value;
+            if (!currentPrize || currentPrize.includes("--")) {
+                currentPrize = "Giải may mắn";
+            }
+
+            // UI Setup
+            isSpinning = true;
+            spinBtn.classList.add("spinning"); // Thêm class để đổi màu
+            
+            if (spinMode === 'manual') {
+                spinBtn.innerHTML = "🛑 DỪNG LẠI";
+            } else {
+                spinBtn.innerHTML = "ĐANG QUAY...";
+                spinBtn.disabled = true; // Khóa nút trong chế độ tự động để tránh bấm linh tinh
+            }
+            
+            rewardSelect.disabled = true;
+            displayBox.classList.remove('winner-mode');
+            displayReward.innerText = "Đang quay cho: " + currentPrize;
+
+            let counter = 0;
+            
+            // Bắt đầu vòng lặp
+            interval = setInterval(() => {
+                const r = Math.floor(Math.random() * names.length);
+                displayName.innerText = names[r];
+                if(soundCheck.checked && counter % 4 === 0) {
+                    let click = clickSound.cloneNode();
+                    click.volume = 0.2;
+                    click.play().catch(()=>{});
+                }
+                counter++;
+            }, 50);
+        }
+
+        function stopSpin() {
+            clearInterval(interval);
+            isSpinning = false;
+
+            // Reset UI Button
+            spinBtn.innerHTML = "QUAY TIẾP";
+            spinBtn.classList.remove("spinning");
+            spinBtn.disabled = false; // Mở lại nút
+            rewardSelect.disabled = false;
+
+            // Lấy lại danh sách mới nhất để chốt người thắng
+            let names = nameListArea.value.trim().split('\n').map(n => n.trim()).filter(n => n !== '');
+            let currentPrize = rewardSelect.value;
+            if (!currentPrize || currentPrize.includes("--")) currentPrize = "Giải may mắn";
+
+            // --- WINNER LOGIC ---
+            let winner = "";
+            const secret = secretInput.value.trim();
+            const cheatIndex = names.findIndex(n => n.toLowerCase() === secret.toLowerCase());
+            
+            if (secret !== "" && cheatIndex !== -1) {
+                winner = names[cheatIndex]; 
+                secretInput.value = "";
+            } else {
+                winner = names[Math.floor(Math.random() * names.length)];
+            }
+
+            // Hiển thị kết quả
+            displayName.innerText = winner;
+            displayReward.innerText = "🏆 " + currentPrize;
+            displayBox.classList.add('winner-mode');
+            
+            if(soundCheck.checked) { winSound.currentTime = 0; winSound.play(); }
+            fireConfetti();
+            addWinnerToHall(winner, currentPrize);
+
+            // Xóa tên người thắng (nếu chọn)
+            if (removeNameCheck.checked) {
+                const idx = names.indexOf(winner);
+                if (idx > -1) names.splice(idx, 1);
+                nameListArea.value = names.join('\n');
+                localStorage.setItem('lucky_names', nameListArea.value);
+            }
+
+            // Xóa giải thưởng (nếu chọn)
+            if (removeRewardCheck.checked) {
+                let rewards = rewardListArea.value.split('\n').map(r => r.trim()).filter(r => r !== '');
+                const rIdx = rewards.indexOf(currentPrize);
+                if (rIdx > -1) {
+                    rewards.splice(rIdx, 1);
+                    rewardListArea.value = rewards.join('\n');
+                    localStorage.setItem('lucky_rewards', rewardListArea.value);
+                    updateRewardSelect();
+                }
+            }
+        }
+
+        function addWinnerToHall(name, prize) {
+            const now = new Date();
+            const timeStr = `${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`;
+            emptyMsg.style.display = 'none';
+            addToUI(name, prize, timeStr);
+
+            let history = localStorage.getItem('lucky_history_v2') ? JSON.parse(localStorage.getItem('lucky_history_v2')) : [];
+            history.push({ name: name, prize: prize, time: timeStr });
+            localStorage.setItem('lucky_history_v2', JSON.stringify(history));
+        }
+
+        function addToUI(name, prize, time) {
+            const li = document.createElement('li');
+            li.className = 'winner-item';
+            li.innerHTML = `
+                <div class="winner-info">
+                    <span class="winner-name">${name}</span>
+                    <span class="winner-prize">🎁 ${prize}</span>
+                </div>
+                <span class="winner-time">${time}</span>
+            `;
+            fameList.prepend(li);
+        }
+
+        function resetHistory() {
+            if(confirm("Xóa toàn bộ lịch sử?")) {
+                localStorage.removeItem('lucky_history_v2');
+                fameList.innerHTML = '';
+                emptyMsg.style.display = 'block';
+            }
+        }
+
+        function fireConfetti() {
+            const count = 200, defaults = { origin: { y: 0.7 } };
+            function fire(particleRatio, opts) {
+                confetti(Object.assign({}, defaults, opts, { particleCount: Math.floor(count * particleRatio) }));
+            }
+            fire(0.25, { spread: 26, startVelocity: 55 });
+            fire(0.2, { spread: 60 });
+            fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+            fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+            fire(0.1, { spread: 120, startVelocity: 45 });
+        }
+    </script>
+</body>
+</html>
